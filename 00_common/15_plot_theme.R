@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# 15_cns_theme.R — shared CNS-style theme, palette and I/O helpers for figures_CNS/
+# 15_plot_theme.R — shared publication theme, palette and I/O helpers for figures/
 # Every number drawn on a figure is computed from results/*.csv; nothing is hard-coded.
 suppressPackageStartupMessages({
   library(data.table); library(ggplot2); library(ggrepel); library(patchwork)
@@ -8,7 +8,7 @@ suppressPackageStartupMessages({
 
 PROJ <- "__AAA_ROOT__/AAA_Q1_multiomics"
 RES  <- file.path(PROJ, "results")
-OUT  <- file.path(PROJ, "figures_CNS")
+OUT  <- file.path(PROJ, "figures")
 dir.create(OUT, showWarnings = FALSE)
 RES47 <- file.path(PROJ, "results_realigned47472")   # main results since 2026-12-23: GSE47472 probe rows re-aligned (scripts 34, 35)
 rd <- function(f) { g <- file.path(RES47, f); fread(if (file.exists(g)) g else file.path(RES, f)) }
@@ -33,7 +33,7 @@ lineage_of <- function(ct) {
   fifelse(ct == "B/Plasma", "B/plasma", "T/NK/mast")))
 }
 
-theme_cns <- function(base = BASE) {
+theme_pub <- function(base = BASE) {
   theme_classic(base_size = base, base_family = FONT) +
     theme(
       line = element_line(linewidth = 0.25, colour = COL$ink),
@@ -60,7 +60,7 @@ theme_cns <- function(base = BASE) {
       plot.margin = margin(4, 4, 3, 4)
     )
 }
-theme_set(theme_cns())
+theme_set(theme_pub())
 update_geom_defaults("text", list(family = FONT, size = pt2mm(BASE - 1), colour = COL$ink))
 update_geom_defaults("text_repel", list(family = FONT))
 
@@ -95,13 +95,13 @@ NEGLOGP <- "−log<sub>10</sub>(*P*)"
 # Quartz PDF also re-uses the first raster of a page for a later one of the same pixel count (seen 2026-12-23: FigS6d's
 # horizontal colour bar was drawn with FigS6c's vertical bar image). Colour bars (one row or one column) are therefore
 # repeated along their length-1 side by a cycling count, which gives each bar on a page its own size without changing it.
-.cns_rast <- new.env(); .cns_rast$k <- 0L
+.pub_rast <- new.env(); .pub_rast$k <- 0L
 registerS3method("makeContent", "rastergrob", function(x) {
   if (grepl("quartz", names(grDevices::dev.cur()))) {
     r <- as.raster(x$raster); r <- r[nrow(r):1, , drop = FALSE]
     if (min(dim(r)) == 1L) {
-      .cns_rast$k <- .cns_rast$k %% 64L + 1L
-      r <- if (nrow(r) == 1L) r[rep(1L, .cns_rast$k), , drop = FALSE] else r[, rep(1L, .cns_rast$k), drop = FALSE]
+      .pub_rast$k <- .pub_rast$k %% 64L + 1L
+      r <- if (nrow(r) == 1L) r[rep(1L, .pub_rast$k), , drop = FALSE] else r[, rep(1L, .pub_rast$k), drop = FALSE]
     }
     x$raster <- r
   }
@@ -119,7 +119,7 @@ save_fig <- function(p, name, w_mm = 183, h_mm = 170) {
   save_one(p, file.path(OUT, name), w_mm, h_mm)
   message("saved ", name)
 }
-# Each panel as its own file: figures_CNS/panels/<fig>/<fig><letter>.pdf/.png, sized close to its footprint in the full figure
+# Each panel as its own file: figures/panels/<fig>/<fig><letter>.pdf/.png, sized close to its footprint in the full figure
 # nobox: indices of sub-plots (patchwork order: first ... last) that get no panel box, e.g. a text table
 pn <- function(p, w_mm, h_mm, nobox = integer()) list(p = p, w = w_mm, h = h_mm, nobox = nobox)
 save_panels <- function(fig, panels) {

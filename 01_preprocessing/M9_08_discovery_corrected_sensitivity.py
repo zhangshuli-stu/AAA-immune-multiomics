@@ -4,8 +4,7 @@ Corrections (conservative exclusion, no re-clustering):
   P166_AAA_3: drop chrY+ cells (RPS4Y1/DDX3Y/UTY/KDM5D/EIF1AY UMI>0; male-donor cells of the same pool)
   P237_AAA_2 / P237_AAA_3: drop cells whose barcode occurs in both technical libraries of that patient (summed in M1_01, but M9_07 shows
                            these are not resequencing of the same cell -> possibly chimeric)
-Re-computes per-patient CD8 GZMK+ metrics and the per-patient pseudobulk logFC (CD8 GZMK+ vs other T/NK) and compares to original.
-Run: ~/miniforge3/envs/aaa_sc/bin/python -I -W ignore scripts/M9_08_discovery_corrected_sensitivity.py"""
+Re-computes per-patient CD8 GZMK+ metrics and the per-patient pseudobulk logFC (CD8 GZMK+ vs other T/NK) and compares to original."""
 import sys, glob, numpy as np, pandas as pd, scipy.stats as ss
 sys.path.insert(0, "__AAA_ROOT__/reanalysis_GZMK/scripts"); import p2_common as P
 OUT = f"{P.ROOT}/results/M9"; RAW = f"{P.ROOT}/data/raw"

@@ -1,9 +1,9 @@
 #!/usr/bin/env Rscript
-# 23_cns_scRNA_umap_markers.R — dual-cohort scRNA overview (UMAPs, per-patient composition, marker dot plot)
+# plot_figS9_S10_scRNA.R — dual-cohort scRNA overview (UMAPs, per-patient composition, marker dot plot)
 # Input: results/22_scRNA_umap_cells.csv.gz, results/22_scRNA_marker_dot_stats.csv (from 22_scRNA_umap_markers_compute.R)
-# Output: figures_CNS/FigS9_scRNA_dual_cohort.pdf + panels/FigS9/FigS9a-f.pdf;
-#         figures_CNS/FigS10_scRNA_marker_UMAP.pdf + panels/FigS10/FigS10a-b.pdf (marker feature plots; needs 22b output)
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+# Output: figures/FigS9_scRNA_dual_cohort.pdf + panels/FigS9/FigS9a-f.pdf;
+#         figures/FigS10_scRNA_marker_UMAP.pdf + panels/FigS10/FigS10a-b.pdf (marker feature plots; needs 22b output)
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 suppressPackageStartupMessages({library(ggrastr); library(ggtext)})
 
 allc  <- rd("22_scRNA_umap_cells.csv.gz")            # all cells (validation includes 129 unassigned "Other")
@@ -51,7 +51,7 @@ umap_ct <- function(co, legend = FALSE) {
   d <- d[order(ct2 != "Unassigned")]
   cen <- d[ct2 != "Unassigned", .(umap1 = median(umap1), umap2 = median(umap2)), by = ct2][, num := CT_NUM[ct2]]
   n_un <- d[ct2 == "Unassigned", .N]
-  grp <- CT_GRP   # unassigned cells stay grey on the map but are not listed (removed by hand on the panel; noted in the legend text)
+  grp <- CT_GRP   # unassigned cells stay grey on the map and are noted in the legend text
   L <- with_headers(grp, c(setNames(sprintf("%d %s", CT_NUM, CT), CT), Unassigned = sprintf("Unassigned (n = %d)", n_un)))
   vals <- c(CT_COL, Unassigned = "grey82", setNames(rep("white", sum(L$is_hdr)), L$breaks[L$is_hdr]))[L$breaks]   # same order as limits
   ggplot(d, aes(umap1, umap2, colour = ct2)) +
@@ -80,8 +80,8 @@ umap_pt <- function(co) {
 }
 sa <- umap_ct("Discovery"); sb <- umap_ct("Validation", legend = TRUE); sc <- umap_pt("Discovery"); sd <- umap_pt("Validation")
 
-# FigS9a in the user's hand-edited form: title/subtitle inside the top-left corner, UMAP1/UMAP2 as an L inside the bottom-left
-# corner (offsets in pt from the panel edges, measured on the user's PDF); extra headroom keeps the header off the clusters
+# FigS9a compact layout: title/subtitle inside the top-left corner, UMAP1/UMAP2 as an L inside the bottom-left
+# corner (offsets in pt from the panel edges); extra headroom keeps the header off the clusters
 txt_in <- function(label, x, y, hjust, vjust, size, col = COL$ink, face = "plain", rot = 0)
   annotation_custom(grid::textGrob(label, x = unit(0, "npc") + unit(x, "pt"), y = y, hjust = hjust, vjust = vjust, rot = rot,
                                    gp = grid::gpar(fontfamily = FONT, fontsize = size, col = col, fontface = face)))
@@ -164,7 +164,7 @@ message("saved FigS9_scRNA_dual_cohort")
 save_panels("FigS9", list(a = pn(sa_in, 50, 50), b = pn(sb_in, 75.5, 50), c = pn(sc, 62, 52), d = pn(sd, 62, 52),
                           e = pn(se, 62, 52), f = pn(sf, 183, 82)))
 
-# FigS9f legend on its own, laid out horizontally (the user cut the legend out of FigS9f by hand): same scales as FigS9f,
+# FigS9f standalone horizontal legend: same scales as FigS9f,
 # titles on one line above each key, text sizes unchanged. Output: panels/FigS9/FigS9f_legend.pdf
 save_legend_h <- function(p, file, pad_pt = 3) {
   tf <- tempfile(fileext = ".pdf"); grDevices::quartz(type = "pdf", file = tf, family = FONT)   # measure with the output device
@@ -197,8 +197,8 @@ fl <- melt(fx[allc[, .(cell, cohort, Cohort, umap1, umap2)], on = .(cell, cohort
 fl[, s := { q <- quantile(e[e > 0], 0.99, names = FALSE); if (is.na(q) || q == 0) 0 * e else pmin(e / q, 1) }, by = .(Cohort, gene)]
 fl[, strip := factor(sprintf("<b><i>%s</i></b><br><span style='font-size:%.1fpt;color:#595959'>%s</span>", gene, BASE - 1.5, FEAT[as.character(gene)]),
                      levels = sprintf("<b><i>%s</i></b><br><span style='font-size:%.1fpt;color:#595959'>%s</span>", names(FEAT), BASE - 1.5, FEAT))]
-# Header in the user's hand-edited form: bold cohort name and grey cell count on one line; colour bar horizontal at the
-# top right, level with the header and right-aligned to the grid (moved there by the user's request)
+# Compact header layout: bold cohort name and grey cell count on one line; colour bar horizontal at the
+# top right, level with the header and right-aligned to the grid
 feat_plot <- function(co) {
   d <- fl[Cohort == co][order(s)]
   ggplot(d, aes(umap1, umap2, colour = s)) +
@@ -216,7 +216,7 @@ feat_plot <- function(co) {
           panel.border = element_rect(fill = NA, colour = COL$ink, linewidth = 0.25), panel.spacing = unit(1.2, "mm"),
           strip.text = element_markdown(size = BASE - 0.5, lineheight = 1.05, margin = margin(b = 1, t = 1)),
           plot.title = element_text(margin = margin(t = 9.2, b = 0)),
-          # cell count on the title line, 63 pt from the left edge (as placed by hand on the panel)
+          # cell count on the title line, 63 pt from the left edge
           plot.subtitle = element_text(margin = margin(t = -5.8, l = 63.3, b = 5.8)),
           legend.position = "inside", legend.position.inside = c(1, 1), legend.justification = c(1, 0),
           legend.margin = margin(b = 14, r = 5))

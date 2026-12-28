@@ -1,4 +1,4 @@
-# 00_sc_loader.R – Shared read-only single-cell & bulk loader in isolated scratch project
+# 00_sc_loader.R – Shared read-only single-cell & bulk data loader
 suppressPackageStartupMessages({
   library(hdf5r)
   library(Matrix)

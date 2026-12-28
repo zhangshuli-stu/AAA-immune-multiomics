@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
-# 19_cns_supplementary.R — Supplementary Figs S1–S8 (all from existing results/*.csv; no new models fitted
+# plot_figS1_to_S7.R — Supplementary Figs S1–S7 (all from existing results/*.csv; no new models fitted
 # except descriptive statistics written on the panels).
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 nice <- function(x) gsub("_", " ", x)
 
 # ---------------- S1 murine qPCR (restyled; numbering kept as cited in manuscript) ----------------
@@ -10,7 +10,7 @@ nice <- function(x) gsub("_", " ", x)
 ql <- rd("05_murine_qpcr_animal_level_clean.csv"); qs <- rd("05_murine_qpcr_animal_stats_clean.csv")
 stopifnot(max(abs(ql$rel_expr - 2^ql$neg_ddCt)) < 1e-9)
 tp <- c("Control", "D3", "D7", "D14", "D28")
-GO <- c("Gzma", "Ccl5", "Gzmk", "Tent5c (Fam46c)", "Ccl4", "Cemip2 (Tmem2)", "Txk")          # order of the user's reference panel, then the rest
+GO <- c("Gzma", "Ccl5", "Gzmk", "Tent5c (Fam46c)", "Ccl4", "Cemip2 (Tmem2)", "Txk")          # candidate genes first, then remaining qPCR genes
 stopifnot(setequal(GO, unique(ql$gene)))
 ql[, `:=`(timepoint = factor(timepoint, levels = tp), gene = factor(gene, levels = GO))]
 qm <- ql[, .(m = mean(rel_expr), se = sd(rel_expr) / sqrt(.N), n = .N), by = .(gene, timepoint)]
@@ -24,11 +24,11 @@ s1 <- ggplot(qm, aes(gene, m, fill = timepoint)) +
   geom_errorbar(aes(ymin = m - se, ymax = m + se), position = DG, width = 0.35, linewidth = 0.3, colour = COL$ink) +
   geom_point(data = ql, aes(y = rel_expr, group = timepoint), position = position_jitterdodge(jitter.width = 0.25, dodge.width = 0.82, seed = 1),
              shape = 21, size = 0.9, stroke = 0.25, fill = "white", colour = COL$ink) +
-  scale_fill_manual(values = TPC, name = NULL) +   # key title removed (user); infusion day explained in the legend
+  scale_fill_manual(values = TPC, name = NULL) +   # infusion day explained in the legend
   scale_x_discrete(labels = xl) + scale_y_continuous(expand = expansion(mult = c(0, 0.04)), limits = c(0, NA)) +
   labs(title = NULL, subtitle = NULL, x = NULL, y = "Relative mRNA level") +
   theme(axis.text.x = ggtext::element_markdown(size = BASE - 0.5, lineheight = 1.15),
-        legend.position = "inside", legend.position.inside = c(0.995, 0.995), legend.justification.inside = c(1, 1),   # top-right (user's arrow)
+        legend.position = "inside", legend.position.inside = c(0.995, 0.995), legend.justification.inside = c(1, 1),   # top-right inside panel
         legend.direction = "horizontal", legend.key.size = unit(2.4, "mm"),
         legend.background = element_blank(), plot.margin = margin(3, 4, 3, 3))
 S1A <- c(150, 62)   # panel size (mm)
@@ -156,8 +156,8 @@ s4a <- ggplot(sg, aes(Cohort, ct, fill = mc_z)) +
   facet_wrap(~ gs, nrow = 1, labeller = as_labeller(c("Multi-GWAS set" = "Multi-GWAS\ngene set", "FinnGen ACAT top 1,000" = "FinnGen ACAT\ntop 1,000"))) +   # 2-line strips fit the larger font
   scale_fill_gradient2(low = DIVERGE["low"], mid = DIVERGE["mid"], high = DIVERGE["high"], limits = c(-6, 6), oob = squish, name = "MC z") +
   scale_x_discrete(expand = c(0, 0)) + scale_y_discrete(expand = c(0, 0)) +
-  labs(title = NULL, subtitle = NULL, x = NULL, y = NULL) +   # title/subtitle removed by the user (stars defined in the legend)
-  # larger text (user request); colour bar in the lower-left corner, left of the short bottom labels (user's hand edit)
+  labs(title = NULL, subtitle = NULL, x = NULL, y = NULL) +   # stars defined in the legend
+  # colour bar in the lower-left corner, left of the bottom labels
   theme(axis.line = element_blank(), axis.ticks = element_blank(),
         axis.text = element_text(size = 7, colour = COL$ink), strip.text = element_text(size = 7.5, face = "bold", lineheight = 0.95),
         legend.title = element_text(size = 7), legend.text = element_text(size = 6.5),
@@ -166,7 +166,7 @@ s4a <- ggplot(sg, aes(Cohort, ct, fill = mc_z)) +
         legend.background = element_blank())
 gw2 <- dcast(sg, ct + Cohort ~ geneset, value.var = "mc_z")
 rr <- gw2[, .(r = cor(MultiGWAS_AAAgen_L2G_Coloc, FinnGenR12_ACAT_Top1000, use = "complete.obs")), by = Cohort]
-S4B_W <- 64; S4B_H <- 60   # FigS4b panel size (mm), shrunk at the user's request, fonts unchanged
+S4B_W <- 64; S4B_H <- 60   # FigS4b panel size (mm)
 S4B_TX <- 1; S4B_TY <- 55.5; S4B_LR <- 9.2; S4B_LB <- 7.6   # header / legend offsets from the panel's lower-right corner (pt)
 s4b <- ggplot(gw2, aes(MultiGWAS_AAAgen_L2G_Coloc, FinnGenR12_ACAT_Top1000)) +
   geom_hline(yintercept = 0, linewidth = 0.25, colour = "grey60") + geom_vline(xintercept = 0, linewidth = 0.25, colour = "grey60") +
@@ -176,7 +176,7 @@ s4b <- ggplot(gw2, aes(MultiGWAS_AAAgen_L2G_Coloc, FinnGenR12_ACAT_Top1000)) +
            label = paste(sprintf("%s r = %.2f", rr$Cohort, rr$r), collapse = "\n")) +
   labs(title = NULL, x = "z, multi-GWAS set", y = "z, FinnGen ACAT set") +
   guides(fill = guide_legend(order = 1, override.aes = list(shape = 21, size = 2)), shape = guide_legend(order = 2, override.aes = list(fill = "grey40", size = 2))) +
-  # user's hand edit: title moved into the lower-right corner as a header above the legend, both inside the panel
+  # title placed in the lower-right corner as a header above the legend, both inside the panel
   annotation_custom(grid::textGrob("Agreement between gene sets", x = unit(1, "npc") - unit(S4B_TX, "pt"), y = unit(S4B_TY, "pt"),
                                    hjust = 1, vjust = 0, gp = grid::gpar(fontsize = 7, fontface = "bold", col = COL$ink))) +
   theme(legend.position = "inside", legend.position.inside = c(1, 0), legend.justification = c(1, 0),
@@ -185,8 +185,8 @@ pp <- sc[, .(med = median(scdrs_norm), n = .N), by = .(geneset, cohort, patient,
 pp[, lin := lineage_of(ct)][, gs := factor(gsl[geneset], levels = gsl)]
 pl <- pp[, .(med = median(med)), by = .(gs, cohort, patient, lin)]
 pl[, lin := factor(lin, levels = names(LINEAGE))][, Cohort := fifelse(cohort == "discovery", "Discovery", "Validation")]
-# user's hand edit: no title/subtitle; gene-set label and a cohort key inside each panel's top-right corner (pt offsets)
-S4C_W <- 96; S4C_H <- 62; S4C_FS <- 7.5; S4C_KFS <- 6.5   # panel size (mm); label / key font sizes (pt), enlarged at the user's request
+# compact layout: gene-set label and cohort key inside each panel's top-right corner (pt offsets)
+S4C_W <- 96; S4C_H <- 62; S4C_FS <- 7.5; S4C_KFS <- 6.5   # panel size (mm); label / key font sizes (pt)
 s4c_key <- local({
   gp_t <- grid::gpar(fontsize = S4C_KFS, fontfamily = FONT, col = COL$ink)
   tx <- 2.8 + 28.6 * S4C_KFS / 6.5   # text block flush with the label's right edge ("Validation" is 28.6 pt wide at 6.5 pt Arial)
@@ -219,7 +219,7 @@ cs <- rd("03_macrophage_metab_pheno_dual_cohort_summary.csv")
 s2f <- rd("03_macrophage_metab_pheno_S2_full.csv")
 pb <- s2f[, .(Cohort = tools::toTitleCase(cohort), adj = rho_partial_depth, pb = rho_pb_depth)]
 stopifnot(nrow(pb) == 196, !anyNA(pb$pb))
-S5A <- c(88, 62); S5B <- c(64, 64); S5C <- c(90, 103.5); S5C_LEG <- c(-0.3153, -0.0150)   # panel sizes (mm); fonts as in the other CNS panels
+S5A <- c(88, 62); S5B <- c(64, 64); S5C <- c(90, 103.5); S5C_LEG <- c(-0.3153, -0.0150)   # panel sizes (mm)
 # --- S5a: cell-level vs depth-adjusted pseudobulk coupling (no title; cohort-coloured stats in panel; same point style as Fig. 3a) ---
 rpb <- pb[, .(r = cor(adj, pb, method = "spearman"), n = .N), by = Cohort]
 rpb[, label := sprintf("<span style='color:%s'>Spearman r = %.2f</span><br>%d pairs", COHORT[Cohort], r, n)]
@@ -268,7 +268,7 @@ s5c <- ggplot(pzm, aes(variable, ct, fill = z)) +
   labs(title = NULL, subtitle = NULL, x = NULL, y = NULL) +
   guides(fill = guide_colourbar(position = "inside", direction = "horizontal", title.position = "top", title.hjust = 0,
                                 theme = theme(legend.key.width = unit(14, "mm"), legend.key.height = unit(1.8, "mm")))) +
-  # colour bar in the empty lower-left corner, below the cell-type labels (user's hand edit 2026-12-23 14:02)
+  # colour bar in the empty lower-left corner, below the cell-type labels
   theme(axis.text.x = element_text(angle = 45, hjust = 1), axis.line = element_blank(), axis.ticks = element_blank(),
         legend.position.inside = S5C_LEG, legend.justification.inside = c(0, 1), legend.margin = margin(0, 0, 0, 0),
         legend.background = element_blank())
@@ -333,7 +333,7 @@ s6d <- ggplot(s6lm, aes(ct, axis, fill = b)) +
                        limits = c(-1.4, 1.4), breaks = c(-1, 0, 1), oob = squish, name = "β (LMM)") +
   scale_x_discrete(position = "top", expand = c(0, 0)) + scale_y_discrete(expand = c(0, 0)) +
   labs(title = NULL, subtitle = NULL, x = NULL, y = NULL) +   # sample numbers and star key are in the figure legend
-  # colour bar in the empty top-left corner (user's mark): title above the bar, pulled down beside the column headers
+  # colour bar in the empty top-left corner: title above the bar, pulled down beside the column headers
   guides(fill = guide_colourbar(position = "top", direction = "horizontal", title.position = "top", title.hjust = 0,
                                 theme = theme(legend.key.width = unit(14, "mm"), legend.key.height = unit(1.8, "mm")))) +
   theme(axis.line = element_blank(), axis.ticks = element_blank(), axis.text.x.top = element_text(lineheight = 0.95, margin = margin(b = 2)),
@@ -372,7 +372,7 @@ s7a <- ggplot(coh, aes(x, y, fill = hedges_g)) +
   guides(fill = guide_colourbar(direction = "horizontal", title.position = "top", title.hjust = 0,
                                 theme = theme(legend.key.width = unit(14, "mm"), legend.key.height = unit(1.8, "mm")))) +
   labs(title = NULL, subtitle = NULL, x = NULL, y = NULL) +
-  # colour bar in the empty lower-left corner, beside the cohort labels (user's arrow)
+  # colour bar in the empty lower-left corner, beside the cohort labels
   theme(axis.text.x = element_text(size = BASE - 0.5, lineheight = 0.95), axis.line = element_blank(), axis.ticks = element_blank(),
         legend.position = "inside", legend.position.inside = S7A_LEG, legend.justification.inside = c(0, 1),
         legend.margin = margin(0, 0, 0, 0), legend.background = element_blank(),
@@ -426,59 +426,3 @@ S7A <- c(78, 61.5); S7B <- c(104, 80); S7C <- c(124, 98)   # panel sizes (mm)
 save_fig(((s7a | s7b) + plot_layout(widths = c(0.78, 1.22))) / ((free(s7c) | plot_spacer()) + plot_layout(widths = c(S7C[1], 183 - S7C[1]))) + plot_layout(heights = c(0.82, 1)) + plot_annotation(tag_levels = "a"),
          "FigS7_deconvolution_all_celltypes", 183, 180)
 save_panels("FigS7", list(a = pn(s7a, S7A[1], S7A[2]), b = pn(s7b, S7B[1], S7B[2]), c = pn(s7c, S7C[1], S7C[2])))
-
-# ---------------- S8 classifier robustness ----------------
-auc <- rd("04_ML_external_validation_AUC.csv"); en <- rd("04_ElasticNet_LinearSHAP_summary.csv"); xg <- rd("04_XGBoost_TreeSHAP_external_summary.csv")
-auc[, split := factor(cohort, levels = c("CV5_GSE232911","Ext_GSE57691","Ext_GSE47472","Ext_GSE183464","Ext_Pooled_3Cohorts"),
-                      labels = c("GSE232911\n5-fold CV","GSE57691","GSE47472","GSE183464","Pooled\nexternal"))]
-MODN <- c(ElasticNet = "Elastic net", LASSO = "LASSO", RandomForest = "Random forest", XGBoost = "XGBoost")   # names as in Fig. 5a
-auc[, model := factor(MODN[model], levels = rev(MODN))]                                                     # elastic net drawn on top
-MOD <- setNames(c(COL$ink, COL$blue, COL$teal, COL$amber), MODN)
-mns8 <- function(x) gsub("-", "\u2212", x, fixed = TRUE)
-num8 <- function(b) mns8(format(b, trim = TRUE, drop0trailing = TRUE))
-S8A <- c(64, 62); S8B <- c(58, 62); S8C <- c(60, 62)   # panel sizes (mm)
-# --- S8a: AUC with 95% CI (no title; model key in the empty upper-left area) ---
-s8a <- ggplot(auc, aes(auc, split, colour = model)) +
-  geom_vline(xintercept = 0.5, linetype = "22", linewidth = 0.25, colour = "grey55") +
-  geom_errorbar(aes(xmin = ci_lo, xmax = ci_hi), width = 0, linewidth = 0.35, orientation = "y", position = position_dodge(0.66)) +
-  geom_point(size = 1.3, position = position_dodge(0.66)) +
-  scale_colour_manual(values = MOD, breaks = unname(MODN), name = NULL) + scale_y_discrete(limits = rev) +
-  guides(colour = guide_legend(nrow = 1)) +
-  labs(title = NULL, x = "ROC AUC", y = NULL) +
-  theme(axis.text.y = element_text(lineheight = 0.95),
-        legend.position = "top", legend.justification.top = "left", legend.location = "plot",
-        legend.box.spacing = unit(1, "pt"), legend.margin = margin(0, 0, 0, 0),
-        legend.key.size = unit(2.4, "mm"), legend.key.spacing.x = unit(1.2, "mm"), legend.background = element_blank(),
-        plot.margin = margin(3, 4, 3, 3))
-# --- S8b: elastic net vs XGBoost importance (no title; statistic and key in the empty upper-left corner) ---
-sh <- merge(en[, .(gene, en = mean_abs_shap_ext, t1 = in_Tier1_causal)], xg[, .(gene, xg = mean_abs_shap_ext)], by = "gene", all = TRUE)
-shb <- sh[!is.na(en) & !is.na(xg)][, t1 := factor(fifelse(t1, "Tier-1 GWAS gene", "Not GWAS-prioritized"), levels = c("Tier-1 GWAS gene", "Not GWAS-prioritized"))]
-ct8 <- suppressWarnings(cor.test(shb$en, shb$xg, method = "spearman"))
-s8b <- ggplot(shb, aes(en, xg)) +
-  geom_point(aes(fill = t1), shape = 21, size = 1.8, colour = "white", stroke = 0.25) +
-  scale_fill_manual(values = c("Tier-1 GWAS gene" = COL$blue, "Not GWAS-prioritized" = COL$red), name = NULL) +
-  annotate(ggtext::GeomRichText, x = -Inf, y = Inf, hjust = 0, vjust = 1, label.colour = NA, fill = NA, label.padding = unit(c(2, 2, 2, 2), "pt"),
-           label = sprintf("Spearman ρ = %.2f<br>%s; %d genes", ct8$estimate, p_md(ct8$p.value), nrow(shb)), size = pt2mm(BASE - 1), family = FONT, colour = COL$ink) +
-  scale_y_continuous(expand = expansion(mult = c(0.12, 0.05))) +   # room under the zero row for labels
-  labs(title = NULL, x = "Elastic net mean |SHAP|", y = "XGBoost mean |SHAP|") +
-  theme(legend.position = "inside", legend.position.inside = c(0.02, 0.80), legend.justification.inside = c(0, 1),
-        legend.key.size = unit(2.4, "mm"), legend.background = element_blank(), plot.margin = margin(3, 4, 3, 3))
-s8b <- leader_labels(s8b, shb[, .(x = en, y = xg, label = gene)], S8B[1], S8B[2], size_pt = 5, fontface = "italic",
-                     avoid = list(c(0, 0.6, 0.62, 1), c(0.245, 0.07, 0.305, 0.135)))   # 2nd box: keep text clear of the CDKN2B dot
-# --- S8c: XGBoost training vs external importance (no title; horizontal colour bar in the empty upper-left corner) ---
-xg[, gene := factor(gene, levels = xg[order(mean_abs_shap_ext)]$gene)]
-s8c <- ggplot(xg, aes(mean_abs_shap_tr, mean_abs_shap_ext)) +
-  geom_abline(slope = 1, intercept = 0, linetype = "22", linewidth = 0.25, colour = "grey50") +
-  geom_point(aes(fill = direction_cor), shape = 21, size = 1.8, colour = "white", stroke = 0.25) +
-  scale_fill_gradient2(low = DIVERGE["low"], mid = "#E6E6E6", high = DIVERGE["high"], limits = c(-1, 1), breaks = c(-1, 0, 1),
-                       labels = num8, na.value = "grey60", name = "Direction agreement") +
-  guides(fill = guide_colourbar(direction = "horizontal", title.position = "top", title.hjust = 0,
-                                theme = theme(legend.key.width = unit(12, "mm"), legend.key.height = unit(1.8, "mm")))) +
-  labs(title = NULL, x = "Mean |SHAP|, training", y = "Mean |SHAP|, external") +
-  theme(legend.position = "inside", legend.position.inside = c(0.03, 0.98), legend.justification.inside = c(0, 1),
-        legend.background = element_blank(), plot.margin = margin(3, 4, 3, 3))
-s8c <- leader_labels(s8c, xg[mean_abs_shap_ext > 0.1, .(x = mean_abs_shap_tr, y = mean_abs_shap_ext, label = as.character(gene))], S8C[1], S8C[2],
-                     size_pt = 5, fontface = "italic", avoid = list(c(0, 0.72, 0.5, 1)))
-# FigS8 is now drawn and saved by scripts/32_cns_fig5_figS8_ml.R; the two save lines below are the previous version
-# save_fig((s8a | s8b | s8c) + plot_layout(widths = c(1.1, 1, 1)) + plot_annotation(tag_levels = "a"), "FigS8_classifier_robustness", 183, 62)
-# save_panels("FigS8", list(a = pn(s8a, S8A[1], S8A[2]), b = pn(s8b, S8B[1], S8B[2]), c = pn(s8c, S8C[1], S8C[2])))

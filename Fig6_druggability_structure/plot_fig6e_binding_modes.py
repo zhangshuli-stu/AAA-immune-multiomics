@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Fig. 6e (formerly FigS11, script 36): ligand-binding modes in seven public X-ray structures (pdb/*.pdb), ray-traced with open-source PyMOL.
+"""Fig. 6e: ligand-binding modes in seven public X-ray structures (pdb/*.pdb), ray-traced with open-source PyMOL.
 Structures are drawn from deposited coordinates; every distance on the figure is measured here. Non-hydrogen atoms only;
 where alternative conformations exist (5D2B ligand) only conformer A is used. All text is live Arial over a raster image.
 Target groups carry the names and colours of Fig. 6b-d (bar beside each title, as in 6d). Blue and red are also the N and O atom
 colours, so all ligand carbons share one colour and never encode the group.
-Needs: pymol-open-source-whl, numpy, matplotlib.   Usage: python 47_fig6e_binding_modes.py <work_dir> [out_dir] [--compose]"""
+Needs: pymol-open-source-whl, numpy, matplotlib.   Usage: python plot_fig6e_binding_modes.py <work_dir> [out_dir] [--compose]"""
 import json, math, sys
 from multiprocessing import Pool
 from pathlib import Path
@@ -13,7 +13,7 @@ import numpy as np
 
 PROJ = Path(__file__).resolve().parents[1]
 WORK = Path(sys.argv[1]); WORK.mkdir(parents=True, exist_ok=True)
-OUT = Path(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else PROJ / "figures_CNS"
+OUT = Path(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith("--") else PROJ / "figures"
 
 # file suffix (no panel letters are drawn), protein, ligand label, PDB, CCD id, chain of the ligand copy drawn, resolution, axis
 CPX = [("a", "PLA2G7", "darapladib", "5I9I", "5HV", "A", "2.70", "germ"),
@@ -24,7 +24,7 @@ CPX = [("a", "PLA2G7", "darapladib", "5I9I", "5HV", "A", "2.70", "germ"),
        ("f", "CCR5", "maraviroc", "4MBS", "MRV", "A", "2.71", "adapt"),
        ("g", "JAK2", "ruxolitinib", "9T1U", "RXT", "A", "1.65", "adapt")]
 AX = {"germ": "#2A9D8F", "adapt": "#2A9D8F"}                       # ligand carbon: one colour for all ligands
-GRP = {"germ": ("#2E5A88", "Tier-1 GWAS target"), "adapt": ("#C0392B", "Not GWAS-prioritized")}   # same as TIER in script 18
+GRP = {"germ": ("#2E5A88", "Tier-1 GWAS target"), "adapt": ("#C0392B", "Not GWAS-prioritized")}   # same as TIER in plot_fig6.R
 EL = {"N": "#2E5A88", "O": "#C0392B", "S": "#E3B23A", "F": "#8CC152", "CL": "#4B8B3B"}
 RESC, HYDC, CART, ZNC = "#A9A08F", "#CFCBC2", "#DCE1E6", "#6F7C8A"
 PW, PH = 44.5, 43.0                                                 # image size on the page, mm

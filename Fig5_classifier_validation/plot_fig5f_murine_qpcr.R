@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
-# 45_cns_fig5f_three_genes.R — Fig. 5f with the three qPCR genes whose human homologues are among the 101 candidate genes.
+# plot_fig5f_murine_qpcr.R — Fig. 5f with the three qPCR genes whose human homologues are among the 101 candidate genes.
 # FDR stays the BH FDR across all 7 genes measured (script 07); all 7 genes are in Supplementary Fig. S1.
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 ql <- rd("05_murine_qpcr_animal_level_clean.csv"); qs <- rd("05_murine_qpcr_animal_stats_clean.csv"); cand <- rd("37_candidate_gene_summary.csv")$gene
 G <- c("Gzma", "Gzmk", "Ccl5"); TP <- c("Control", "D3", "D7", "D14", "D28")
 allg <- sub(" .*", "", qs$gene); stopifnot(nrow(qs) == 7, setequal(allg[toupper(allg) %in% cand], G), max(abs(qs$fdr_trend - p.adjust(qs$trend_p, "BH"))) < 2e-3)

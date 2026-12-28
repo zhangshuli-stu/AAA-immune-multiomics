@@ -1,9 +1,9 @@
 #!/usr/bin/env Rscript
-# 49_cns_fig3gh.R — Fig. 3g/h in the shared CNS style (replaces the ReportLab version from P0_261226/scripts/09_panels.py)
+# plot_fig3gh_layers.R — Fig. 3g/h layer-interaction and paired donor-level plots in the shared publication style
 # g: disease x layer interaction of the LAM and ECM-proteolysis scores under three models (layout as Fig. 3c / 4b)
 # h: adventitia - media score, one value per donor (layout as Fig. 3e / 4c)
 # Data: P0_261226/results (scripts 02_layers.R and 14_score_composition.R there). Optional argument: another output folder.
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 a1 <- commandArgs(trailingOnly = TRUE); if (length(a1)) OUT <- a1[1]
 P0  <- file.path(PROJ, "P0_261226", "results")
 AX  <- c(LAM_Genetic_Axis = "LAM", ECM_Proteolysis = "ECM proteolysis")

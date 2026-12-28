@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
-# 32_cns_fig5_figS8_ml.R — Fig. 5d (benchmark) and FigS8 (classifier robustness; Fig. S5 in the user's slides).
-# GSE47472 re-aligned (scripts 34, 35). Fig. 5a-c are drawn by script 38.
+# plot_fig5_ml_and_figS8.R — Fig. 5d (benchmark) and Supplementary Fig. S8 (classifier robustness; Fig. S5 in manuscript).
+# Uses GSE47472 re-aligned results (scripts 34, 35). Fig. 5a-c are drawn by plot_fig5_candidate_genes.R.
 # Inputs: scripts 06b/06c (published models) and 31 (nested CV, normalization, benchmarks, calibration).
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 suppressPackageStartupMessages(library(pROC))
 mns <- function(x) gsub("-", "\u2212", x, fixed = TRUE)
 num_lab <- function(b) mns(format(b, trim = TRUE, drop0trailing = TRUE))

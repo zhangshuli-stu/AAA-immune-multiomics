@@ -8,7 +8,7 @@
 # 95% CI and P use Satterthwaite df (lmerTest). BH FDR across the seven axes within each family (contrast x layer, interaction).
 # Sensitivity: (S1) add a site random intercept, (1 | patient) + (1 | patient:site), because media and adventitia come from
 # the same piece of wall; (S2) M2 restricted to the 34 patients sampled at both sites.
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 suppressMessages(library(lmerTest))
 
 g9 <- rd("03_GSE232911_multi_axis_scores.csv")

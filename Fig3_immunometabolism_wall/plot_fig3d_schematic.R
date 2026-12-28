@@ -1,8 +1,8 @@
 #!/usr/bin/env Rscript
-# 24_cns_GSE232911_schematic.R — sampling-design schematic for GSE232911 (multi-region aortic wall bulk RNA-seq).
+# plot_fig3d_schematic.R — sampling-design schematic for GSE232911 (multi-region aortic wall bulk RNA-seq).
 # Cross-sections of an AAA (intraluminal thrombus on one side) and a control aorta; sampled sites outlined in the
 # Fig. 3d group colours; sample numbers are computed from results/03_GSE232911_multi_axis_scores.csv.
-source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_cns_theme.R")
+source("__AAA_ROOT__/AAA_Q1_multiomics/scripts/15_plot_theme.R")
 suppressMessages(library(ggforce))
 
 g9 <- rd("03_GSE232911_multi_axis_scores.csv")
