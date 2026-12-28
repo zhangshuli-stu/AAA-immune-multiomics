@@ -1,0 +1,37 @@
+library(data.table)
+E=readRDS("../results_realigned47472/P3_bulk_cohorts_realigned47472.rds")$GSE232911$E
+genes=fread("../results_realigned47472/37_candidate_gene_summary.csv")$gene
+E=t(scale(t(E[genes,])))
+fitHC=function(Y,X){
+ H=solve(crossprod(X),t(X));h=rowSums(X*t(H));B=H%*%Y
+ rm=(Y-X%*%B)/(1-h)
+ se=sqrt(colSums((rm*H[2,])^2))
+ z=B[2,];deg=nrow(X)-ncol(X); ci=qt(.975,deg)*se
+ data.table(gene=colnames(Y),b=z,lo=z-ci,hi=z+ci,p=2*pt(-abs(z/se),deg),n=nrow(X),max_hat=max(h),vif=var(X[,2])/var(lm(X[,2]~X[,-(1:2),drop=FALSE])$residuals))
+}
+run=function(k,site){
+ f=readRDS(paste0("data/fraction_",k,".rds"))[cohort=="GSE232911"]
+ if(site!="all") f=f[group=="Control"|thrombus==site]
+ states=c("VSMC","Mac_C1Q_Res","CD8_GZMK")
+ donors=sort(unique(f$patient))
+ pat=function(z){
+   m=cbind(t(E[,z$sample]),as.matrix(z[,..states]))
+   id=factor(z$patient,levels=donors)
+   rowsum(m,id)/as.numeric(table(id))
+ }
+ A=pat(f[tunica=="Adventitia"]);M=pat(f[tunica=="Media"])
+ stopifnot(identical(rownames(A),rownames(M)),all(is.finite(A-M)))
+ group=as.integer(f$group[match(donors,f$patient)]=='AAA')
+ X=cbind(1,group)
+ dif=A-M
+ r=rbindlist(list(
+   fitHC(M[,genes],cbind(X,M[,states]))[,contrast:="Media"],
+   fitHC(A[,genes],cbind(X,A[,states]))[,contrast:="Adventitia"],
+   fitHC(dif[,genes],cbind(X,dif[,states]))[,contrast:="Delta_common"],
+   fitHC(dif[,genes],cbind(X,A[,states],M[,states]))[,contrast:="Delta_flexible"]))
+ r[,':='(reference=k,site_key=site)];r
+}
+d=rbindlist(lapply(c('baseline','remove10'),function(k)rbindlist(lapply(c("all","Thrombus-covered","Thrombus-free"),function(s)run(k,s)))))
+d[,q:=p.adjust(p,'BH'),by=.(contrast,reference,site_key)]
+fwrite(d,"results/Fig3_5_donor_HC3.csv")
+print(d[gene%in%c("CCL5","MMP12","PLAU","GZMK")&site_key=="all"&reference=="remove10",.(gene,contrast,b,lo,hi,q,max_hat,vif)],digits=3)

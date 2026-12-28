@@ -1,0 +1,35 @@
+# Exploratory score-level adjustment. Drop all genes used in the seven scores and in the 101 targets from the reference.
+library(data.table);library(e1071);library(lmerTest)
+ref=readRDS("data/reference.rds")
+co=readRDS("../results_realigned47472/P3_bulk_cohorts_realigned47472.rds")$GSE232911
+sets=fread("results/Fig3_models.csv")[model=='Disjoint'&layer=='Media']
+axes=setNames(strsplit(sets$genes,';',fixed=TRUE),sets$axis)
+cand=fread("../results_realigned47472/37_candidate_gene_summary.csv")$gene
+drop=intersect(rownames(ref),unique(c(cand,unlist(axes))))
+print(drop);writeLines(drop,"results/markers_removed_for_scores.txt")
+sig_genes=setdiff(rownames(ref),drop);X_sig=scale(ref[sig_genes,]);lines=readLines('../scripts/06_deconvolution_meta_and_ml_shap.R')
+eval(parse(text=lines[grep('^deconv_svr <-',lines)[1]:(grep('^deconv_list <-',lines)[1]-1)]))
+f=merge(copy(co$meta),deconv_svr(co$E),by="sample",sort=FALSE)
+stopifnot(nrow(f)==246,length(intersect(sig_genes,c(cand,unlist(axes))))==0)
+f[,layer:=factor(tunica,levels=c('Media','Adventitia'))]
+f[,group:=factor(group,levels=c('Control','AAA'))]
+states=c('VSMC','Mac_C1Q_Res','CD8_GZMK')
+f[,(states):=lapply(.SD,function(x)as.numeric(scale(x))),.SDcols=states]
+E=t(scale(t(co$E[unique(unlist(axes)),f$sample])))
+solve_one=function(key,model){
+ y=colMeans(E[axes[[key]],])
+ form=switch(model,crude=y~group*layer+(1|patient),common=y~group*layer+VSMC+Mac_C1Q_Res+CD8_GZMK+(1|patient),flexible=y~layer*(group+VSMC+Mac_C1Q_Res+CD8_GZMK)+(1|patient))
+ m=suppressMessages(lmer(form,f))
+ nm=names(fixef(m));ind=grep("groupAAA:layer|layerAdventitia:groupAAA",nm)
+ stopifnot(length(ind)==1)
+ L=matrix(0,nrow=3,ncol=length(nm));L[1:2,match("groupAAA",nm)]=1;L[2:3,ind]=1
+ rbindlist(lapply(1:3,function(i){
+  a=contest1D(m,L[i,],confint=T)
+  data.table(axis=key,model=model,n_signature=length(sig_genes),layer=c('Media','Adventitia','Interaction')[i],beta=a$Estimate,lo=a$lower,hi=a$upper,p=a[["Pr(>|t|)"]],singular=isSingular(m),convergence=is.null(m@optinfo$conv$lme4$messages))
+ }))
+}
+out=rbindlist(lapply(c('crude','common','flexible'),function(m)rbindlist(lapply(names(axes),solve_one,model=m))))
+out[,q:=p.adjust(p,'BH'),by=.(model,layer)]
+w=merge(fread("results/Fig3_models.csv")[model=='Disjoint'],out[model=='crude'],by=c('axis','layer'))
+stopifnot(nrow(w)==21,max(abs(w$beta.x-w$beta.y))<1e-4)
+fwrite(out,'results/Fig3_score_composition.csv');print(out[axis%in%c('LAM_Genetic_Axis','ECM_Proteolysis','Adaptive_GZMK_GZMA')&layer=='Interaction'],digits=3)
